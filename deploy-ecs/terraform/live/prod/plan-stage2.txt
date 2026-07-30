@@ -1,0 +1,388 @@
+[0m[1mmodule.network.data.aws_availability_zones.available: Reading...[0m[0m
+[0m[1mmodule.assets.aws_cloudfront_origin_access_control.this: Refreshing state... [id=EMJJTISHDK7AD][0m
+[0m[1mmodule.iam_oidc.data.aws_region.current: Reading...[0m[0m
+[0m[1mmodule.iam_oidc.aws_iam_role.backend_task: Refreshing state... [id=a20-prod-backend-task-role][0m
+[0m[1mmodule.observability.aws_cloudwatch_log_group.backend: Refreshing state... [id=/ecs/a20-backend][0m
+[0m[1mmodule.ecr.aws_ecr_repository.frontend: Refreshing state... [id=a20-frontend][0m
+[0m[1mmodule.ecr.aws_ecr_repository.backend: Refreshing state... [id=a20-backend][0m
+[0m[1mmodule.iam_oidc.aws_iam_role.frontend_task: Refreshing state... [id=a20-prod-frontend-task-role][0m
+[0m[1mmodule.observability.aws_cloudwatch_log_group.migrate: Refreshing state... [id=/ecs/a20-backend-migrate][0m
+[0m[1mmodule.iam_oidc.aws_iam_openid_connect_provider.github: Refreshing state... [id=arn:aws:iam::116533674568:oidc-provider/token.actions.githubusercontent.com][0m
+[0m[1mmodule.iam_oidc.data.aws_region.current: Read complete after 0s [id=ap-southeast-1][0m
+[0m[1mmodule.observability.aws_cloudwatch_log_group.frontend: Refreshing state... [id=/ecs/a20-frontend][0m
+[0m[1mmodule.network.data.aws_availability_zones.available: Read complete after 0s [id=ap-southeast-1][0m
+[0m[1mmodule.network.aws_eip.nat[0]: Refreshing state... [id=eipalloc-0fe968ca8775cfc3a][0m
+[0m[1mmodule.iam_oidc.aws_iam_role.task_execution: Refreshing state... [id=a20-prod-task-execution-role][0m
+[0m[1mmodule.ecs_cluster.aws_ecs_cluster.this: Refreshing state... [id=arn:aws:ecs:ap-southeast-1:116533674568:cluster/a20-prod-cluster][0m
+[0m[1mmodule.assets.aws_s3_bucket.assets: Refreshing state... [id=a20-course-assets-prod][0m
+[0m[1mmodule.network.aws_vpc.this: Refreshing state... [id=vpc-0b68be20a4c833321][0m
+[0m[1mmodule.iam_oidc.data.aws_caller_identity.current: Reading...[0m[0m
+[0m[1mmodule.iam_oidc.data.aws_caller_identity.current: Read complete after 0s [id=116533674568][0m
+[0m[1mmodule.ecr.aws_ecr_lifecycle_policy.frontend: Refreshing state... [id=a20-frontend][0m
+[0m[1mmodule.ecr.aws_ecr_lifecycle_policy.backend: Refreshing state... [id=a20-backend][0m
+[0m[1mmodule.network.aws_subnet.public[1]: Refreshing state... [id=subnet-0ccffe140a374d13d][0m
+[0m[1mmodule.network.aws_subnet.private[1]: Refreshing state... [id=subnet-0eb5c399b43baabb2][0m
+[0m[1mmodule.network.aws_internet_gateway.this: Refreshing state... [id=igw-0b55670d717f54143][0m
+[0m[1mmodule.network.aws_subnet.public[0]: Refreshing state... [id=subnet-087ffa8925f9bf2e9][0m
+[0m[1mmodule.network.aws_subnet.private[0]: Refreshing state... [id=subnet-00a13b01b530670e6][0m
+[0m[1mmodule.iam_oidc.aws_iam_role.deploy: Refreshing state... [id=a20-prod-gha-deploy][0m
+[0m[1mmodule.security.aws_security_group.frontend: Refreshing state... [id=sg-07beb6f954c05e124][0m
+[0m[1mmodule.security.aws_security_group.backend: Refreshing state... [id=sg-08fe77eb2f48f1e17][0m
+[0m[1mmodule.security.aws_security_group.alb: Refreshing state... [id=sg-0155ab5d6522f260a][0m
+[0m[1mmodule.security.aws_security_group.cache: Refreshing state... [id=sg-0e8ed82e2f2e65893][0m
+[0m[1mmodule.security.aws_security_group.database: Refreshing state... [id=sg-0ab99706f76c34b9b][0m
+[0m[1mmodule.alb.aws_lb_target_group.backend: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:targetgroup/a20-prod-be/eeb1efeeb6464320][0m
+[0m[1mmodule.network.aws_route_table.public: Refreshing state... [id=rtb-079fa834758fef01e][0m
+[0m[1mmodule.alb.aws_lb_target_group.frontend: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:targetgroup/a20-prod-fe/e8730606af8312d4][0m
+[0m[1mmodule.network.aws_nat_gateway.this[0]: Refreshing state... [id=nat-0a405e3b2e2ed78e2][0m
+[0m[1mmodule.assets.aws_s3_bucket_versioning.assets: Refreshing state... [id=a20-course-assets-prod][0m
+[0m[1mmodule.assets.aws_s3_bucket_public_access_block.assets: Refreshing state... [id=a20-course-assets-prod][0m
+[0m[1mmodule.assets.aws_cloudfront_distribution.assets: Refreshing state... [id=E1DQW5ZJQ0TTWW][0m
+[0m[1mmodule.assets.aws_s3_bucket_server_side_encryption_configuration.assets: Refreshing state... [id=a20-course-assets-prod][0m
+[0m[1mmodule.security.aws_vpc_security_group_egress_rule.frontend_all: Refreshing state... [id=sgr-0919b3d03edb5e1bd][0m
+[0m[1mmodule.security.aws_vpc_security_group_egress_rule.backend_all: Refreshing state... [id=sgr-066cfe562fb1379d7][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.alb_https: Refreshing state... [id=sgr-0d64e2c96a86184ec][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.backend_from_alb: Refreshing state... [id=sgr-04be6e9737c912c80][0m
+[0m[1mmodule.security.aws_vpc_security_group_egress_rule.alb_all: Refreshing state... [id=sgr-0a24dfdc5c0a57ca5][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.alb_http: Refreshing state... [id=sgr-000595847c9e343d0][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.frontend_from_alb: Refreshing state... [id=sgr-05f9ba78bad6a8af1][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.cache_from_backend: Refreshing state... [id=sgr-00f93f66d85fabbcb][0m
+[0m[1mmodule.security.aws_vpc_security_group_ingress_rule.database_from_backend: Refreshing state... [id=sgr-09d339c58ec393b4e][0m
+[0m[1mmodule.network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0488fdf96e745e791][0m
+[0m[1mmodule.network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-0c11f4bcf8951bea1][0m
+[0m[1mmodule.network.aws_route_table.private: Refreshing state... [id=rtb-001674e971eea659e][0m
+[0m[1mmodule.cache.aws_elasticache_subnet_group.this: Refreshing state... [id=a20-redis-prod-subnets][0m
+[0m[1mmodule.database.aws_db_subnet_group.this: Refreshing state... [id=a20-postgres-prod-subnets][0m
+[0m[1mmodule.alb.aws_lb.this: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:loadbalancer/app/a20-prod-alb/26d5c4737a7f2ce1][0m
+[0m[1mmodule.network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-0ddc35ea0f99bbe9d][0m
+[0m[1mmodule.network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-0b9f031c4f99b917f][0m
+[0m[1mmodule.iam_oidc.aws_iam_role_policy.backend_task_s3: Refreshing state... [id=a20-prod-backend-task-role:a20-prod-backend-task-s3][0m
+[0m[1mmodule.assets.data.aws_iam_policy_document.assets: Reading...[0m[0m
+[0m[1mmodule.assets.data.aws_iam_policy_document.assets: Read complete after 0s [id=3208869792][0m
+[0m[1mmodule.assets.aws_s3_bucket_policy.assets: Refreshing state... [id=a20-course-assets-prod][0m
+[0m[1mmodule.alb.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:listener/app/a20-prod-alb/26d5c4737a7f2ce1/0f9e907c561e4985][0m
+[0m[1mmodule.cache.aws_elasticache_cluster.this: Refreshing state... [id=a20-redis-prod][0m
+[0m[1mmodule.database.aws_db_instance.this: Refreshing state... [id=db-2MFW5QOTGOJY5XYLJN3AVJBLGE][0m
+[0m[1mmodule.iam_oidc.aws_iam_role_policy.deploy: Refreshing state... [id=a20-prod-gha-deploy:a20-prod-gha-deploy-inline][0m
+[0m[1mmodule.iam_oidc.aws_iam_role_policy_attachment.task_execution_managed: Refreshing state... [id=a20-prod-task-execution-role/arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy][0m
+[0m[1mmodule.iam_oidc.aws_iam_role_policy.task_execution_secrets: Refreshing state... [id=a20-prod-task-execution-role:a20-prod-task-execution-secrets][0m
+[0m[1mmodule.alb.aws_lb_listener_rule.backend_api: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:listener-rule/app/a20-prod-alb/26d5c4737a7f2ce1/0f9e907c561e4985/45c84d37f91bbcc0][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+  [33m~[0m update in-place[0m
+
+Terraform will perform the following actions:
+
+[1m  # module.backend_service[0].aws_ecs_service.this[0m will be created
+[0m  [32m+[0m[0m resource "aws_ecs_service" "this" {
+      [32m+[0m[0m arn                                = (known after apply)
+      [32m+[0m[0m availability_zone_rebalancing      = (known after apply)
+      [32m+[0m[0m cluster                            = "arn:aws:ecs:ap-southeast-1:116533674568:cluster/a20-prod-cluster"
+      [32m+[0m[0m deployment_maximum_percent         = 200
+      [32m+[0m[0m deployment_minimum_healthy_percent = 50
+      [32m+[0m[0m desired_count                      = 1
+      [32m+[0m[0m enable_ecs_managed_tags            = false
+      [32m+[0m[0m enable_execute_command             = false
+      [32m+[0m[0m health_check_grace_period_seconds  = 60
+      [32m+[0m[0m iam_role                           = (known after apply)
+      [32m+[0m[0m id                                 = (known after apply)
+      [32m+[0m[0m launch_type                        = "FARGATE"
+      [32m+[0m[0m name                               = "a20-backend"
+      [32m+[0m[0m platform_version                   = (known after apply)
+      [32m+[0m[0m region                             = "ap-southeast-1"
+      [32m+[0m[0m scheduling_strategy                = "REPLICA"
+      [32m+[0m[0m tags_all                           = {
+          [32m+[0m[0m "Environment" = "prod"
+          [32m+[0m[0m "ManagedBy"   = "terraform"
+          [32m+[0m[0m "Project"     = "a20"
+          [32m+[0m[0m "Stack"       = "ecs"
+        }
+      [32m+[0m[0m task_definition                    = (known after apply)
+      [32m+[0m[0m triggers                           = (known after apply)
+      [32m+[0m[0m wait_for_steady_state              = false
+
+      [32m+[0m[0m deployment_configuration (known after apply)
+
+      [32m+[0m[0m load_balancer {
+          [32m+[0m[0m container_name   = "a20-backend"
+          [32m+[0m[0m container_port   = 8000
+          [32m+[0m[0m target_group_arn = "arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:targetgroup/a20-prod-be/eeb1efeeb6464320"
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [32m+[0m[0m network_configuration {
+          [32m+[0m[0m assign_public_ip = false
+          [32m+[0m[0m security_groups  = [
+              [32m+[0m[0m "sg-08fe77eb2f48f1e17",
+            ]
+          [32m+[0m[0m subnets          = [
+              [32m+[0m[0m "subnet-00a13b01b530670e6",
+              [32m+[0m[0m "subnet-0eb5c399b43baabb2",
+            ]
+        }
+    }
+
+[1m  # module.backend_service[0].aws_ecs_task_definition.this[0m will be created
+[0m  [32m+[0m[0m resource "aws_ecs_task_definition" "this" {
+      [32m+[0m[0m arn                      = (known after apply)
+      [32m+[0m[0m arn_without_revision     = (known after apply)
+      [32m+[0m[0m container_definitions    = jsonencode(
+            [
+              [32m+[0m[0m {
+                  [32m+[0m[0m environment      = [
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "ASSET_STORAGE_PROVIDER"
+                          [32m+[0m[0m value = "s3"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "AWS_REGION"
+                          [32m+[0m[0m value = "ap-southeast-1"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "AWS_S3_BUCKET"
+                          [32m+[0m[0m value = "a20-course-assets-prod"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "AWS_S3_PREFIX"
+                          [32m+[0m[0m value = "courses"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "CLOUDFRONT_DOMAIN"
+                          [32m+[0m[0m value = "d2syr4kpiu8d9n.cloudfront.net"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "CORS_ORIGINS"
+                          [32m+[0m[0m value = jsonencode(
+                                [
+                                  [32m+[0m[0m "http://a20-prod-alb-1105228802.ap-southeast-1.elb.amazonaws.com",
+                                ]
+                            )
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "DEBUG"
+                          [32m+[0m[0m value = "false"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "FRONTEND_BASE_URL"
+                          [32m+[0m[0m value = "http://a20-prod-alb-1105228802.ap-southeast-1.elb.amazonaws.com"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "LOG_LEVEL"
+                          [32m+[0m[0m value = "INFO"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "PORT"
+                          [32m+[0m[0m value = "8000"
+                        },
+                    ]
+                  [32m+[0m[0m essential        = true
+                  [32m+[0m[0m image            = "116533674568.dkr.ecr.ap-southeast-1.amazonaws.com/a20-backend:7deedc0"
+                  [32m+[0m[0m logConfiguration = {
+                      [32m+[0m[0m logDriver = "awslogs"
+                      [32m+[0m[0m options   = {
+                          [32m+[0m[0m awslogs-group         = "/ecs/a20-backend"
+                          [32m+[0m[0m awslogs-region        = "ap-southeast-1"
+                          [32m+[0m[0m awslogs-stream-prefix = "a20-backend"
+                        }
+                    }
+                  [32m+[0m[0m name             = "a20-backend"
+                  [32m+[0m[0m portMappings     = [
+                      [32m+[0m[0m {
+                          [32m+[0m[0m containerPort = 8000
+                          [32m+[0m[0m protocol      = "tcp"
+                        },
+                    ]
+                  [32m+[0m[0m secrets          = [
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name      = "DATABASE_URL"
+                          [32m+[0m[0m valueFrom = "arn:aws:secretsmanager:ap-southeast-1:116533674568:secret:a20/prod/backend-nwKKWN:DATABASE_URL::"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name      = "REDIS_URL"
+                          [32m+[0m[0m valueFrom = "arn:aws:secretsmanager:ap-southeast-1:116533674568:secret:a20/prod/backend-nwKKWN:REDIS_URL::"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name      = "SECRET_KEY"
+                          [32m+[0m[0m valueFrom = "arn:aws:secretsmanager:ap-southeast-1:116533674568:secret:a20/prod/backend-nwKKWN:SECRET_KEY::"
+                        },
+                    ]
+                },
+            ]
+        )
+      [32m+[0m[0m cpu                      = "1024"
+      [32m+[0m[0m enable_fault_injection   = (known after apply)
+      [32m+[0m[0m execution_role_arn       = "arn:aws:iam::116533674568:role/a20-prod-task-execution-role"
+      [32m+[0m[0m family                   = "a20-backend"
+      [32m+[0m[0m id                       = (known after apply)
+      [32m+[0m[0m memory                   = "2048"
+      [32m+[0m[0m network_mode             = "awsvpc"
+      [32m+[0m[0m region                   = "ap-southeast-1"
+      [32m+[0m[0m requires_compatibilities = [
+          [32m+[0m[0m "FARGATE",
+        ]
+      [32m+[0m[0m revision                 = (known after apply)
+      [32m+[0m[0m skip_destroy             = false
+      [32m+[0m[0m tags_all                 = {
+          [32m+[0m[0m "Environment" = "prod"
+          [32m+[0m[0m "ManagedBy"   = "terraform"
+          [32m+[0m[0m "Project"     = "a20"
+          [32m+[0m[0m "Stack"       = "ecs"
+        }
+      [32m+[0m[0m task_role_arn            = "arn:aws:iam::116533674568:role/a20-prod-backend-task-role"
+      [32m+[0m[0m track_latest             = false
+    }
+
+[1m  # module.frontend_service[0].aws_ecs_service.this[0m will be created
+[0m  [32m+[0m[0m resource "aws_ecs_service" "this" {
+      [32m+[0m[0m arn                                = (known after apply)
+      [32m+[0m[0m availability_zone_rebalancing      = (known after apply)
+      [32m+[0m[0m cluster                            = "arn:aws:ecs:ap-southeast-1:116533674568:cluster/a20-prod-cluster"
+      [32m+[0m[0m deployment_maximum_percent         = 200
+      [32m+[0m[0m deployment_minimum_healthy_percent = 50
+      [32m+[0m[0m desired_count                      = 1
+      [32m+[0m[0m enable_ecs_managed_tags            = false
+      [32m+[0m[0m enable_execute_command             = false
+      [32m+[0m[0m health_check_grace_period_seconds  = 120
+      [32m+[0m[0m iam_role                           = (known after apply)
+      [32m+[0m[0m id                                 = (known after apply)
+      [32m+[0m[0m launch_type                        = "FARGATE"
+      [32m+[0m[0m name                               = "a20-frontend"
+      [32m+[0m[0m platform_version                   = (known after apply)
+      [32m+[0m[0m region                             = "ap-southeast-1"
+      [32m+[0m[0m scheduling_strategy                = "REPLICA"
+      [32m+[0m[0m tags_all                           = {
+          [32m+[0m[0m "Environment" = "prod"
+          [32m+[0m[0m "ManagedBy"   = "terraform"
+          [32m+[0m[0m "Project"     = "a20"
+          [32m+[0m[0m "Stack"       = "ecs"
+        }
+      [32m+[0m[0m task_definition                    = (known after apply)
+      [32m+[0m[0m triggers                           = (known after apply)
+      [32m+[0m[0m wait_for_steady_state              = false
+
+      [32m+[0m[0m deployment_configuration (known after apply)
+
+      [32m+[0m[0m load_balancer {
+          [32m+[0m[0m container_name   = "a20-frontend"
+          [32m+[0m[0m container_port   = 3000
+          [32m+[0m[0m target_group_arn = "arn:aws:elasticloadbalancing:ap-southeast-1:116533674568:targetgroup/a20-prod-fe/e8730606af8312d4"
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [32m+[0m[0m network_configuration {
+          [32m+[0m[0m assign_public_ip = false
+          [32m+[0m[0m security_groups  = [
+              [32m+[0m[0m "sg-07beb6f954c05e124",
+            ]
+          [32m+[0m[0m subnets          = [
+              [32m+[0m[0m "subnet-00a13b01b530670e6",
+              [32m+[0m[0m "subnet-0eb5c399b43baabb2",
+            ]
+        }
+    }
+
+[1m  # module.frontend_service[0].aws_ecs_task_definition.this[0m will be created
+[0m  [32m+[0m[0m resource "aws_ecs_task_definition" "this" {
+      [32m+[0m[0m arn                      = (known after apply)
+      [32m+[0m[0m arn_without_revision     = (known after apply)
+      [32m+[0m[0m container_definitions    = jsonencode(
+            [
+              [32m+[0m[0m {
+                  [32m+[0m[0m environment      = [
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "HOSTNAME"
+                          [32m+[0m[0m value = "0.0.0.0"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "NEXT_TELEMETRY_DISABLED"
+                          [32m+[0m[0m value = "1"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "NODE_ENV"
+                          [32m+[0m[0m value = "production"
+                        },
+                      [32m+[0m[0m {
+                          [32m+[0m[0m name  = "PORT"
+                          [32m+[0m[0m value = "3000"
+                        },
+                    ]
+                  [32m+[0m[0m essential        = true
+                  [32m+[0m[0m image            = "116533674568.dkr.ecr.ap-southeast-1.amazonaws.com/a20-frontend:7deedc0"
+                  [32m+[0m[0m logConfiguration = {
+                      [32m+[0m[0m logDriver = "awslogs"
+                      [32m+[0m[0m options   = {
+                          [32m+[0m[0m awslogs-group         = "/ecs/a20-frontend"
+                          [32m+[0m[0m awslogs-region        = "ap-southeast-1"
+                          [32m+[0m[0m awslogs-stream-prefix = "a20-frontend"
+                        }
+                    }
+                  [32m+[0m[0m name             = "a20-frontend"
+                  [32m+[0m[0m portMappings     = [
+                      [32m+[0m[0m {
+                          [32m+[0m[0m containerPort = 3000
+                          [32m+[0m[0m protocol      = "tcp"
+                        },
+                    ]
+                  [32m+[0m[0m secrets          = []
+                },
+            ]
+        )
+      [32m+[0m[0m cpu                      = "512"
+      [32m+[0m[0m enable_fault_injection   = (known after apply)
+      [32m+[0m[0m execution_role_arn       = "arn:aws:iam::116533674568:role/a20-prod-task-execution-role"
+      [32m+[0m[0m family                   = "a20-frontend"
+      [32m+[0m[0m id                       = (known after apply)
+      [32m+[0m[0m memory                   = "1024"
+      [32m+[0m[0m network_mode             = "awsvpc"
+      [32m+[0m[0m region                   = "ap-southeast-1"
+      [32m+[0m[0m requires_compatibilities = [
+          [32m+[0m[0m "FARGATE",
+        ]
+      [32m+[0m[0m revision                 = (known after apply)
+      [32m+[0m[0m skip_destroy             = false
+      [32m+[0m[0m tags_all                 = {
+          [32m+[0m[0m "Environment" = "prod"
+          [32m+[0m[0m "ManagedBy"   = "terraform"
+          [32m+[0m[0m "Project"     = "a20"
+          [32m+[0m[0m "Stack"       = "ecs"
+        }
+      [32m+[0m[0m task_role_arn            = "arn:aws:iam::116533674568:role/a20-prod-frontend-task-role"
+      [32m+[0m[0m track_latest             = false
+    }
+
+[1m  # module.iam_oidc.aws_iam_role.deploy[0m will be updated in-place
+[0m  [33m~[0m[0m resource "aws_iam_role" "deploy" {
+      [33m~[0m[0m assume_role_policy    = jsonencode(
+          [33m~[0m[0m {
+              [33m~[0m[0m Statement = [
+                  [33m~[0m[0m {
+                      [33m~[0m[0m Condition = {
+                          [33m~[0m[0m StringLike   = {
+                              [33m~[0m[0m "token.actions.githubusercontent.com:sub" = "repo:edward1503/A20-App-049:*" [33m->[0m[0m "repo:a20-ai-thuc-chien/A20-App-049:*"
+                            }
+                            [90m# (1 unchanged attribute hidden)[0m[0m
+                        }
+                        [90m# (3 unchanged attributes hidden)[0m[0m
+                    },
+                ]
+                [90m# (1 unchanged attribute hidden)[0m[0m
+            }
+        )
+        id                    = "a20-prod-gha-deploy"
+        name                  = "a20-prod-gha-deploy"
+        tags                  = {}
+        [90m# (11 unchanged attributes hidden)[0m[0m
+
+        [90m# (1 unchanged block hidden)[0m[0m
+    }
+
+[1mPlan:[0m [0m4 to add, 1 to change, 0 to destroy.
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Saved the plan to: plan-stage2.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan-stage2.tfplan"

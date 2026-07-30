@@ -1,0 +1,135 @@
+name: Build & Push to ECR
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_backend:
+        description: Build backend image
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      build_frontend:
+        description: Build frontend image
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      image_tag:
+        description: Optional image tag override
+        required: false
+        default: ""
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: read
+
+concurrency:
+  group: build-push-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build And Push Images
+    runs-on: [self-hosted, linux, aws, ec2]
+    environment: production
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      ECR_BACKEND_REPOSITORY: ${{ vars.ECR_BACKEND_REPOSITORY }}
+      ECR_FRONTEND_REPOSITORY: ${{ vars.ECR_FRONTEND_REPOSITORY }}
+      PRODUCTION_BACKEND_URL: ${{ vars.PRODUCTION_BACKEND_URL }}
+      PRODUCTION_FRONTEND_URL: ${{ vars.PRODUCTION_FRONTEND_URL }}
+      NEXT_PUBLIC_GRAFANA_HOST: ${{ vars.NEXT_PUBLIC_GRAFANA_HOST }}
+      NEXT_PUBLIC_LANGFUSE_HOST: ${{ vars.NEXT_PUBLIC_LANGFUSE_HOST }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve build scope and tag
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            build_backend="${{ inputs.build_backend }}"
+            build_frontend="${{ inputs.build_frontend }}"
+            requested_tag="${{ inputs.image_tag }}"
+          else
+            build_backend="true"
+            build_frontend="true"
+            requested_tag="${{ github.event.workflow_run.head_sha }}"
+          fi
+
+          if [ -n "$requested_tag" ]; then
+            tag="$requested_tag"
+          else
+            tag="${GITHUB_SHA}"
+          fi
+
+          echo "build_backend=${build_backend}" >> "$GITHUB_OUTPUT"
+          echo "build_frontend=${build_frontend}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "BACKEND_IMAGE=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_BACKEND_REPOSITORY}:${tag}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_FRONTEND_REPOSITORY}:${tag}" >> "$GITHUB_ENV"
+
+      - name: Build and push backend image
+        if: ${{ steps.build.outputs.build_backend == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/generate_asset_manifest.py --preserve-existing
+          docker buildx build \
+            --push \
+            -t "$BACKEND_IMAGE" \
+            .
+
+      - name: Build and push frontend image
+        if: ${{ steps.build.outputs.build_frontend == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          grafana_host="${NEXT_PUBLIC_GRAFANA_HOST:-}"
+          if [ -z "$grafana_host" ]; then
+            grafana_host="/grafana"
+            echo "NEXT_PUBLIC_GRAFANA_HOST unset; defaulting frontend embed host to same-origin /grafana"
+          elif [[ "$grafana_host" == http://* ]] && [[ "${PRODUCTION_FRONTEND_URL:-}" == https://* ]]; then
+            grafana_host="/grafana"
+            echo "NEXT_PUBLIC_GRAFANA_HOST is HTTP while production URLs are HTTPS; forcing same-origin /grafana to avoid mixed-content iframe failures"
+          fi
+
+          docker buildx build \
+            --push \
+            -f frontend/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL="$PRODUCTION_BACKEND_URL" \
+            --build-arg API_INTERNAL_URL="$PRODUCTION_BACKEND_URL" \
+            --build-arg NEXT_PUBLIC_GRAFANA_HOST="$grafana_host" \
+            --build-arg NEXT_PUBLIC_LANGFUSE_HOST="${NEXT_PUBLIC_LANGFUSE_HOST:-https://cloud.langfuse.com}" \
+            -t "$FRONTEND_IMAGE" \
+            frontend

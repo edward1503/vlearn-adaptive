@@ -1,0 +1,15 @@
+# Add patterns of files dvc should ignore, which could improve
+# the performance. Learn more at
+# https://dvc.org/doc/user-guide/dvcignore
+
+# Large raw course assets stay outside DVC by default. Transcripts are small
+# runtime inputs and can be tracked explicitly when needed.
+data/courses/*/videos/**
+data/courses/*/slides/**
+
+# Working directories, archives, and local experiments should not be pushed as
+# shared data artifacts.
+data/working/**
+data/**/*.zip
+data/**/archive/**
+test/**

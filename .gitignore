@@ -1,0 +1,92 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# OS
+.DS_Store
+
+# Local agent metadata and logs
+.ai-log/*
+!.ai-log/.gitkeep
+**/.ai-log/*
+!**/.ai-log/.gitkeep
+.antigravity/
+.codex/
+.tmp/
+
+# Data — ignore raw/generated data contents by default, but keep DVC pointers.
+data/**
+!data/**/
+!data/**/*.dvc
+!data/**/.gitignore
+!data/bootstrap/*.json
+!data/asset_manifest.json
+
+# Project local files
+app.db
+*.log
+logs/
+!frontend/app/admin/logs/
+!frontend/app/admin/logs/**
+reports/schema_v2_*_report.json
+
+# Local model and fine-tune artifacts
+models/**
+!models/**/
+!models/**/*.dvc
+!models/**/.gitignore
+*.safetensors
+*.pt
+*.pth
+
+# Frontend
+node_modules/
+.next/
+out/
+dist/
+tsconfig.tsbuildinfo
+test-results/
+playwright-report/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.superpowers
+.claude/settings.local.json
+.claude/settings.local.json
+.claude/settings.local.json
+.claude/settings.local.json
+/.claude
+.worktrees/
+.gitnexus
+create-prs-per-commit.ps1
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+
+# Runner local secrets
+runner/*.pem
+runner/*.json

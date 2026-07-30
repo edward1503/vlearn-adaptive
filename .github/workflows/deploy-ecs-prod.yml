@@ -1,0 +1,381 @@
+name: Deploy ECS Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_backend:
+        description: Deploy backend service
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      deploy_frontend:
+        description: Deploy frontend service
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      run_migrations:
+        description: Run backend migration one-off task
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      run_seed_core:
+        description: Import canonical content, product shell, and runtime lecture tables
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      run_sync_schema_v2:
+        description: Backfill, validate, and parity-check Schema v2
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      run_seed_accounts:
+        description: Upsert admin and demo accounts
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      smoke_after_init:
+        description: Smoke test backend data and Grafana after initialization
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+      smoke_cloudfront:
+        description: Smoke test CloudFront known asset
+        required: true
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+      canonical_bundle_version:
+        description: Optional canonical bundle version/prefix leaf to fetch from S3
+        required: false
+        default: ""
+      image_tag:
+        description: Optional existing image tag for rollback/redeploy
+        required: false
+        default: ""
+  workflow_run:
+    workflows: ["Build & Push to ECR"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: read
+
+concurrency:
+  group: deploy-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ECS
+    runs-on: [self-hosted, linux, aws, ec2]
+    environment: production
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success')
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      ECR_BACKEND_REPOSITORY: ${{ vars.ECR_BACKEND_REPOSITORY }}
+      ECR_FRONTEND_REPOSITORY: ${{ vars.ECR_FRONTEND_REPOSITORY }}
+      AWS_S3_BUCKET: ${{ vars.AWS_S3_BUCKET }}
+      CANONICAL_BUNDLE_PREFIX: ${{ vars.CANONICAL_BUNDLE_PREFIX }}
+      CANONICAL_BUNDLE_VERSION: ${{ vars.CANONICAL_BUNDLE_VERSION }}
+      ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
+      ECS_BACKEND_SERVICE_NAME: ${{ vars.ECS_BACKEND_SERVICE_NAME }}
+      ECS_FRONTEND_SERVICE_NAME: ${{ vars.ECS_FRONTEND_SERVICE_NAME }}
+      BACKEND_TASK_FAMILY: ${{ vars.BACKEND_TASK_FAMILY }}
+      FRONTEND_TASK_FAMILY: ${{ vars.FRONTEND_TASK_FAMILY }}
+      MIGRATE_TASK_FAMILY: ${{ vars.MIGRATE_TASK_FAMILY }}
+      PRODUCTION_BACKEND_URL: ${{ vars.PRODUCTION_BACKEND_URL }}
+      PRODUCTION_FRONTEND_URL: ${{ vars.PRODUCTION_FRONTEND_URL }}
+      PRODUCTION_DB_INSTANCE_IDENTIFIER: ${{ vars.PRODUCTION_DB_INSTANCE_IDENTIFIER }}
+      PRODUCTION_REDIS_CLUSTER_ID: ${{ vars.PRODUCTION_REDIS_CLUSTER_ID }}
+      PRODUCTION_PROMETHEUS_URL: ${{ vars.PRODUCTION_PROMETHEUS_URL }}
+      PRODUCTION_DB_HOST: ${{ vars.PRODUCTION_DB_HOST }}
+      PRODUCTION_DB_PORT: ${{ vars.PRODUCTION_DB_PORT }}
+      PRODUCTION_DB_NAME: ${{ vars.PRODUCTION_DB_NAME }}
+      PRODUCTION_DB_USER: ${{ vars.PRODUCTION_DB_USER }}
+      PRODUCTION_REDIS_HOST: ${{ vars.PRODUCTION_REDIS_HOST }}
+      PRODUCTION_REDIS_PORT: ${{ vars.PRODUCTION_REDIS_PORT }}
+      NEXT_PUBLIC_GRAFANA_HOST: ${{ vars.NEXT_PUBLIC_GRAFANA_HOST }}
+      NEXT_PUBLIC_LANGFUSE_HOST: ${{ vars.NEXT_PUBLIC_LANGFUSE_HOST }}
+      SMOKE_DB_ROUTE: ${{ vars.SMOKE_DB_ROUTE }}
+      CLOUDFRONT_DOMAIN: ${{ vars.CLOUDFRONT_DOMAIN }}
+      CLOUDFRONT_SMOKE_URL: ${{ vars.CLOUDFRONT_SMOKE_URL }}
+      BACKEND_SECRET_ARN: ${{ secrets.BACKEND_SECRET_ARN }}
+      PRODUCTION_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      TASK_EXECUTION_ROLE_ARN: ${{ secrets.TASK_EXECUTION_ROLE_ARN }}
+      BACKEND_TASK_ROLE_ARN: ${{ secrets.BACKEND_TASK_ROLE_ARN }}
+      FRONTEND_TASK_ROLE_ARN: ${{ secrets.FRONTEND_TASK_ROLE_ARN }}
+      PRIVATE_SUBNET_IDS: ${{ secrets.PRIVATE_SUBNET_IDS }}
+      BACKEND_SECURITY_GROUP_ID: ${{ secrets.BACKEND_SECURITY_GROUP_ID }}
+      BACKEND_TARGET_GROUP_ARN: ${{ secrets.BACKEND_TARGET_GROUP_ARN }}
+      FRONTEND_TARGET_GROUP_ARN: ${{ secrets.FRONTEND_TARGET_GROUP_ARN }}
+      RUN_TASK_TIMEOUT_SECONDS: "1800"
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Resolve image tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            deploy_backend="${{ inputs.deploy_backend }}"
+            deploy_frontend="${{ inputs.deploy_frontend }}"
+            run_migrations="${{ inputs.run_migrations }}"
+            run_seed_core="${{ inputs.run_seed_core }}"
+            run_sync_schema_v2="${{ inputs.run_sync_schema_v2 }}"
+            run_seed_accounts="${{ inputs.run_seed_accounts }}"
+            smoke_after_init="${{ inputs.smoke_after_init }}"
+            smoke_cloudfront="${{ inputs.smoke_cloudfront }}"
+            requested_bundle_version="${{ inputs.canonical_bundle_version }}"
+            requested_tag="${{ inputs.image_tag }}"
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
+            deploy_backend="true"
+            deploy_frontend="true"
+            run_migrations="true"
+            run_seed_core="true"
+            run_sync_schema_v2="true"
+            run_seed_accounts="true"
+            smoke_after_init="true"
+            smoke_cloudfront="false"
+            requested_bundle_version=""
+            requested_tag="${{ github.event.workflow_run.head_sha }}"
+          else
+            deploy_backend="true"
+            deploy_frontend="true"
+            run_migrations="true"
+            run_seed_core="true"
+            run_sync_schema_v2="true"
+            run_seed_accounts="true"
+            smoke_after_init="true"
+            smoke_cloudfront="false"
+            requested_bundle_version=""
+            requested_tag=""
+          fi
+
+          if [ -n "$requested_tag" ]; then
+            tag="$requested_tag"
+          else
+            tag="${GITHUB_SHA}"
+          fi
+
+          echo "image_tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "deploy_backend=${deploy_backend}" >> "$GITHUB_OUTPUT"
+          echo "deploy_frontend=${deploy_frontend}" >> "$GITHUB_OUTPUT"
+          echo "run_migrations=${run_migrations}" >> "$GITHUB_OUTPUT"
+          echo "run_seed_core=${run_seed_core}" >> "$GITHUB_OUTPUT"
+          echo "run_sync_schema_v2=${run_sync_schema_v2}" >> "$GITHUB_OUTPUT"
+          echo "run_seed_accounts=${run_seed_accounts}" >> "$GITHUB_OUTPUT"
+          echo "smoke_after_init=${smoke_after_init}" >> "$GITHUB_OUTPUT"
+          echo "smoke_cloudfront=${smoke_cloudfront}" >> "$GITHUB_OUTPUT"
+          echo "BACKEND_IMAGE=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_BACKEND_REPOSITORY}:${tag}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_FRONTEND_REPOSITORY}:${tag}" >> "$GITHUB_ENV"
+          echo "SEED_CORE_TASK_FAMILY=${BACKEND_TASK_FAMILY}-seed-core" >> "$GITHUB_ENV"
+          echo "SYNC_SCHEMA_V2_TASK_FAMILY=${BACKEND_TASK_FAMILY}-sync-schema-v2" >> "$GITHUB_ENV"
+          echo "SEED_ACCOUNTS_TASK_FAMILY=${BACKEND_TASK_FAMILY}-seed-accounts" >> "$GITHUB_ENV"
+
+          bundle_version="${requested_bundle_version:-}"
+          if [ -z "$bundle_version" ]; then
+            bundle_version="${CANONICAL_BUNDLE_VERSION:-}"
+          fi
+
+          if [ "$run_seed_core" = "true" ] || [ "$run_sync_schema_v2" = "true" ]; then
+            : "${AWS_S3_BUCKET:?AWS_S3_BUCKET is required when canonical bundle tasks run}"
+            : "${CANONICAL_BUNDLE_PREFIX:?CANONICAL_BUNDLE_PREFIX is required when canonical bundle tasks run}"
+            : "${bundle_version:?canonical bundle version is required when canonical bundle tasks run}"
+            bundle_prefix="${CANONICAL_BUNDLE_PREFIX%/}/${bundle_version}/canonical"
+            canonical_bundle_s3_uri="s3://${AWS_S3_BUCKET}/${bundle_prefix}"
+            canonical_bundle_local_dir="/tmp/canonical-bundle"
+            echo "canonical_bundle_version=${bundle_version}" >> "$GITHUB_OUTPUT"
+            echo "CANONICAL_BUNDLE_S3_URI=${canonical_bundle_s3_uri}" >> "$GITHUB_ENV"
+            echo "CANONICAL_BUNDLE_LOCAL_DIR=${canonical_bundle_local_dir}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Reconcile backend secret
+        if: ${{ steps.tag.outputs.deploy_backend == 'true' || steps.tag.outputs.run_migrations == 'true' || steps.tag.outputs.run_seed_core == 'true' || steps.tag.outputs.run_sync_schema_v2 == 'true' || steps.tag.outputs.run_seed_accounts == 'true' }}
+        shell: bash
+        run: bash cicd/scripts/reconcile-backend-secret.sh
+
+      - name: Deploy backend service
+        if: ${{ steps.tag.outputs.deploy_backend == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$BACKEND_IMAGE" \
+          LOG_GROUP="/ecs/${ECS_BACKEND_SERVICE_NAME}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/backend-service.json.tpl \
+            /tmp/backend-service.json
+
+          backend_task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/backend-service.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER_NAME" \
+            --service "$ECS_BACKEND_SERVICE_NAME" \
+            --task-definition "$backend_task_definition_arn" \
+            --force-new-deployment
+
+          bash cicd/scripts/wait-ecs-service.sh \
+            "$ECS_CLUSTER_NAME" \
+            "$ECS_BACKEND_SERVICE_NAME" \
+            "$BACKEND_TARGET_GROUP_ARN"
+
+          bash cicd/scripts/smoke-ecs.sh backend
+          echo "BACKEND_TASK_DEFINITION_ARN=$backend_task_definition_arn" >> "$GITHUB_ENV"
+
+      - name: Run migrations
+        if: ${{ steps.tag.outputs.run_migrations == 'true' && steps.tag.outputs.deploy_backend == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$BACKEND_IMAGE" \
+          LOG_GROUP="/ecs/${MIGRATE_TASK_FAMILY}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/backend-migrate.json.tpl \
+            /tmp/backend-migrate.json
+
+          migrate_task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/backend-migrate.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          bash cicd/scripts/run-ecs-task.sh "$migrate_task_definition_arn"
+          bash cicd/scripts/smoke-ecs.sh db
+          echo "MIGRATE_TASK_DEFINITION_ARN=$migrate_task_definition_arn" >> "$GITHUB_ENV"
+
+      - name: Run seed core
+        if: ${{ steps.tag.outputs.run_seed_core == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$BACKEND_IMAGE" \
+          CANONICAL_BUNDLE_S3_URI="$CANONICAL_BUNDLE_S3_URI" \
+          CANONICAL_BUNDLE_LOCAL_DIR="$CANONICAL_BUNDLE_LOCAL_DIR" \
+          LOG_GROUP="/ecs/${SEED_CORE_TASK_FAMILY}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/backend-seed-core.json.tpl \
+            /tmp/backend-seed-core.json
+
+          task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/backend-seed-core.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          LOG_GROUP="/ecs/${SEED_CORE_TASK_FAMILY}" \
+          bash cicd/scripts/run-ecs-task.sh "$task_definition_arn"
+
+      - name: Run Schema v2 sync
+        if: ${{ steps.tag.outputs.run_sync_schema_v2 == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$BACKEND_IMAGE" \
+          CANONICAL_BUNDLE_S3_URI="$CANONICAL_BUNDLE_S3_URI" \
+          CANONICAL_BUNDLE_LOCAL_DIR="$CANONICAL_BUNDLE_LOCAL_DIR" \
+          LOG_GROUP="/ecs/${SYNC_SCHEMA_V2_TASK_FAMILY}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/backend-sync-schema-v2.json.tpl \
+            /tmp/backend-sync-schema-v2.json
+
+          task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/backend-sync-schema-v2.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          LOG_GROUP="/ecs/${SYNC_SCHEMA_V2_TASK_FAMILY}" \
+          bash cicd/scripts/run-ecs-task.sh "$task_definition_arn"
+
+      - name: Run seed accounts
+        if: ${{ steps.tag.outputs.run_seed_accounts == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$BACKEND_IMAGE" \
+          LOG_GROUP="/ecs/${SEED_ACCOUNTS_TASK_FAMILY}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/backend-seed-accounts.json.tpl \
+            /tmp/backend-seed-accounts.json
+
+          task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/backend-seed-accounts.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          LOG_GROUP="/ecs/${SEED_ACCOUNTS_TASK_FAMILY}" \
+          bash cicd/scripts/run-ecs-task.sh "$task_definition_arn"
+
+      - name: Smoke initialized backend data
+        if: ${{ steps.tag.outputs.smoke_after_init == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash cicd/scripts/smoke-ecs.sh db
+          if [ -n "${NEXT_PUBLIC_GRAFANA_HOST:-}" ]; then
+            bash cicd/scripts/smoke-ecs.sh grafana
+          fi
+
+      - name: Deploy frontend service
+        if: ${{ steps.tag.outputs.deploy_frontend == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_URI="$FRONTEND_IMAGE" \
+          LOG_GROUP="/ecs/${ECS_FRONTEND_SERVICE_NAME}" \
+          bash cicd/scripts/render-taskdef.sh \
+            cicd/taskdefs/frontend-service.json.tpl \
+            /tmp/frontend-service.json
+
+          frontend_task_definition_arn="$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/frontend-service.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)"
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER_NAME" \
+            --service "$ECS_FRONTEND_SERVICE_NAME" \
+            --task-definition "$frontend_task_definition_arn" \
+            --force-new-deployment
+
+          bash cicd/scripts/wait-ecs-service.sh \
+            "$ECS_CLUSTER_NAME" \
+            "$ECS_FRONTEND_SERVICE_NAME" \
+            "$FRONTEND_TARGET_GROUP_ARN"
+
+          bash cicd/scripts/smoke-ecs.sh frontend
+          echo "FRONTEND_TASK_DEFINITION_ARN=$frontend_task_definition_arn" >> "$GITHUB_ENV"
+
+      - name: Optional CloudFront smoke
+        if: ${{ steps.tag.outputs.smoke_cloudfront == 'true' }}
+        shell: bash
+        run: bash cicd/scripts/smoke-ecs.sh cloudfront
+
+      - name: Write deployment summary
+        if: always()
+        shell: bash
+        run: bash cicd/scripts/write-deploy-summary.sh
