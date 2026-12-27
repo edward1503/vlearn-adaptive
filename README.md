@@ -21,6 +21,12 @@
 
 </div>
 
+## Adaptive learning for AI20K
+
+Our team built a learning platform that brings a personalized study plan, a document-grounded AI tutor and progress tracking into one workspace. Learners can ask for guidance as they work through a topic. Instructors can follow their progress.
+
+The platform was used in the AI20K training program. Explore the [learner journey](architecture/06-onboarding-assesment.svg), [tutor interaction](architecture/07-ai-tutor.svg) or [system architecture](architecture/01-system-overview.svg). The Vietnamese documentation below describes the implementation and each team member’s contribution.
+
 ---
 
 ## 1. Giới thiệu
